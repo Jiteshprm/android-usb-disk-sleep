@@ -31,6 +31,7 @@ As root on the box (`adb shell`):
 | To | Run |
 |---|---|
 | See whether the disk is turning (doesn't wake it) | `/data/adb/disk-sleep/spin state /dev/block/sda` |
+| The same, without root (looked at twice a minute) | `getprop debug.disk-sleep.state` |
 | Stop it now | `/data/adb/disk-sleep/spin standby /dev/block/sda` |
 | Set the timer again now | `sh /data/adb/disk-sleep/set-timer.sh` |
 | Turn the timer off until the next start | `sh /data/adb/disk-sleep/set-timer.sh off` |
@@ -70,7 +71,7 @@ It has been tried with one combination so far; [docs/testing.md](docs/testing.md
 - The first use after a rest takes a few seconds longer (2.7 s on the disk above).
 - Starting and stopping wears a disk a little, so a very short time isn't a good idea.
 - A disk that was unplugged has forgotten its timer. It's set again within about a minute of plugging it back in.
-- For that, a small script stays running on the box. It looks once a minute, without touching the disk.
+- For that, a small script stays running on the box. It looks twice a minute, without waking the disk.
 - Anything that uses the disk wakes it: a recording, a backup, someone browsing it over the network.
 - It never reads or writes your files.
 

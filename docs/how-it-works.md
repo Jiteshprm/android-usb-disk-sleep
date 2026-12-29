@@ -20,9 +20,22 @@ time without use. It starts again by itself when something reads or writes, so a
 4. It runs `spin timer`, writes a line in the log, and ends.
 
 The disk forgets its timer when it loses power, which is why it's set at every start. The same goes for unplugging it
-for a moment. So once a minute `keep-timer.sh` looks at the number Linux gave the USB device (`devnum`), which is another
+for a moment. So twice a minute `keep-timer.sh` looks at the number Linux gave the USB device (`devnum`), which is another
 one each time something is plugged in. When it has changed, it runs `set-timer.sh` again. Looking doesn't reach the disk,
 so it can't wake it or keep it awake.
+
+## For apps that want to show it
+
+Each time it looks, `keep-timer.sh` also asks the disk whether it's turning (`spin state`) and leaves the answer in the
+system property `debug.disk-sleep.state`, which every app may read, without root:
+
+```
+$ getprop debug.disk-sleep.state
+asleep 1798575600
+```
+
+The first word is `awake`, `asleep`, `gone` (not plugged in) or `unknown`. The number is when it asked, in seconds since
+1970: an old one means that the script isn't running any more.
 
 ## The tool, `spin`
 
