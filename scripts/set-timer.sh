@@ -1,9 +1,9 @@
 #!/system/bin/sh
 # Tells the USB disk to stop turning by itself after a while without use. The disk has its own timer for that, but
-# may forget it when it loses power, so this runs each time the box starts. Nothing stays running afterwards.
+# forgets it when it loses power, so keep-timer.sh runs this when the box starts and when the drive is plugged back in.
 #
 #   sh set-timer.sh        sets the timer now
-#   sh set-timer.sh off    turns it off until the next start
+#   sh set-timer.sh off    turns it off until the next start, or until it's set again
 #
 # DRIVE and MINUTES are in the file "settings" next to this one.
 
@@ -20,6 +20,9 @@ say() {
 case $MINUTES in ''|*[!0-9]*) say "MINUTES has to be a number from 1 to 20"; exit 1;; esac
 [ "$MINUTES" -ge 1 ] && [ "$MINUTES" -le 20 ] || { say "MINUTES has to be from 1 to 20"; exit 1; }
 [ -n "$DRIVE" ] || { say "DRIVE isn't set"; exit 1; }
+
+# keep-timer.sh leaves it alone while this is there.
+if [ "$1" = off ]; then : > "$DIR/off"; else rm -f "$DIR/off"; fi
 
 until [ "$(getprop sys.boot_completed)" = 1 ]; do sleep 5; done
 

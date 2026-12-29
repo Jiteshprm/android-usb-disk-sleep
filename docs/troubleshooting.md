@@ -15,6 +15,11 @@ grep " sda " /proc/diskstats
 
 Common reasons are a recording, a backup, a file share that's being browsed, or an app that keeps a buffer on the drive.
 
+**The disk doesn't stop, although nothing uses it**
+The timer may be gone, for example because the drive lost its connection. See when it was last set with
+`cat /data/adb/disk-sleep/log`, and when the drive last came back with `dmesg -T | grep "USB device"`. If it drops off
+without anyone touching it, look at the cable and the power supply.
+
 **`The drive ... isn't there` in the log**
 It wasn't mounted within five minutes of the start, or it has another name now, for example after formatting. Look with
 `ls /mnt/media_rw`, then correct `DRIVE` in `/data/adb/disk-sleep/settings`.

@@ -3,8 +3,8 @@
 Lets a USB hard disk on a rooted Android TV box stop turning when nothing uses it.
 
 Android leaves it to the disk to decide when to stop, and some disks never do. This sets the disk's own sleep timer
-each time the box starts. The disk then stops after 20 minutes without use, and starts again by itself at the next
-read or write. Nothing stays running on the box.
+each time the box starts, and again when the disk is plugged back in. The disk then stops after 20 minutes without use,
+and starts again by itself at the next read or write.
 
 ## What you need
 
@@ -32,7 +32,7 @@ As root on the box (`adb shell`):
 |---|---|
 | See whether the disk is turning (doesn't wake it) | `/data/adb/disk-sleep/spin state /dev/block/sda` |
 | Stop it now | `/data/adb/disk-sleep/spin standby /dev/block/sda` |
-| Set the timer again, after plugging the disk back in | `sh /data/adb/disk-sleep/set-timer.sh` |
+| Set the timer again now | `sh /data/adb/disk-sleep/set-timer.sh` |
 | Turn the timer off until the next start | `sh /data/adb/disk-sleep/set-timer.sh off` |
 | See when it was set | `cat /data/adb/disk-sleep/log` |
 
@@ -69,7 +69,8 @@ It has been tried with one combination so far; [docs/testing.md](docs/testing.md
 
 - The first use after a rest takes a few seconds longer (2.7 s on the disk above).
 - Starting and stopping wears a disk a little, so a very short time isn't a good idea.
-- If you unplug the disk while the box is on, the timer may be forgotten. Run `set-timer.sh`, or restart the box.
+- A disk that was unplugged has forgotten its timer. It's set again within about a minute of plugging it back in.
+- For that, a small script stays running on the box. It looks once a minute, without touching the disk.
 - Anything that uses the disk wakes it: a recording, a backup, someone browsing it over the network.
 - It never reads or writes your files.
 

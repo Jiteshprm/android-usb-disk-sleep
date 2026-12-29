@@ -14,11 +14,15 @@ A disk has a standby timer of its own. The ATA command `IDLE` with a count sets 
 time without use. It starts again by itself when something reads or writes, so apps notice only a short wait.
 
 1. When the box starts, Magisk runs `/data/adb/service.d/disk-sleep.sh`.
-2. That starts `set-timer.sh`, which waits until the box is up and the drive is mounted, for up to five minutes.
+2. That starts `keep-timer.sh`, which stays running and calls `set-timer.sh`. This waits until the box is up and the
+   drive is mounted, for up to five minutes.
 3. It finds which disk the drive is on. The name (`sda`, `sdb`...) can change, so it goes by where the drive is mounted.
 4. It runs `spin timer`, writes a line in the log, and ends.
 
-The timer may not survive the disk losing power, which is why it's set at every start.
+The disk forgets its timer when it loses power, which is why it's set at every start. The same goes for unplugging it
+for a moment. So once a minute `keep-timer.sh` looks at the number Linux gave the USB device (`devnum`), which is another
+one each time something is plugged in. When it has changed, it runs `set-timer.sh` again. Looking doesn't reach the disk,
+so it can't wake it or keep it awake.
 
 ## The tool, `spin`
 
@@ -43,6 +47,8 @@ It opens the disk only to send these. It never reads or writes what's on it.
 |---|---|---|
 | `main.go`, `ata.go`, `sgio.go` | `/data/adb/disk-sleep/spin` | the tool |
 | `scripts/set-timer.sh` | `/data/adb/disk-sleep/set-timer.sh` | sets the timer |
+| `scripts/keep-timer.sh` | `/data/adb/disk-sleep/keep-timer.sh` | has it set at the start, and after plugging in |
 | `scripts/settings.example` | `/data/adb/disk-sleep/settings` | which drive, how long (`install.sh` writes it) |
 | | `/data/adb/disk-sleep/log` | the last 50 lines of when it was set |
+| | `/data/adb/disk-sleep/pid`, `off` | which `keep-timer.sh` is running; there while the timer is turned off |
 | | `/data/adb/service.d/disk-sleep.sh` | runs it at every start (`install.sh` writes it) |

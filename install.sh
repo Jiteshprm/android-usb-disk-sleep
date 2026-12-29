@@ -30,11 +30,12 @@ esac
 [ -f "build/$arch/spin" ] || ./build.sh
 
 box "mkdir -p '$ROOT/disk-sleep'"
-adb -s "$BOX" push "build/$arch/spin" scripts/set-timer.sh "$ROOT/disk-sleep/" > /dev/null
+adb -s "$BOX" push "build/$arch/spin" scripts/set-timer.sh scripts/keep-timer.sh "$ROOT/disk-sleep/" > /dev/null
 box "printf 'DRIVE=%s\nMINUTES=%s\n' '$DRIVE' '$MINUTES' > '$ROOT/disk-sleep/settings'
-printf '#!/system/bin/sh\n/system/bin/setsid /system/bin/sh %s/disk-sleep/set-timer.sh > /dev/null 2>&1 < /dev/null &\n' '$ROOT' > '$ROOT/service.d/disk-sleep.sh'
+printf '#!/system/bin/sh\n/system/bin/setsid /system/bin/sh %s/disk-sleep/keep-timer.sh > /dev/null 2>&1 < /dev/null &\n' '$ROOT' > '$ROOT/service.d/disk-sleep.sh'
 chown -R root:root '$ROOT/disk-sleep' '$ROOT/service.d/disk-sleep.sh'
-chmod 755 '$ROOT/disk-sleep' '$ROOT/disk-sleep/spin' '$ROOT/disk-sleep/set-timer.sh' '$ROOT/service.d/disk-sleep.sh'
+chmod 755 '$ROOT/disk-sleep' '$ROOT/disk-sleep/spin' '$ROOT/disk-sleep/set-timer.sh' '$ROOT/disk-sleep/keep-timer.sh' '$ROOT/service.d/disk-sleep.sh'
 chmod 644 '$ROOT/disk-sleep/settings'"
 box "sh '$ROOT/disk-sleep/set-timer.sh'"
-echo "Installed. It's set again each time the box starts."
+box "'$ROOT/service.d/disk-sleep.sh'"
+echo "Installed. It's set again each time the box starts, and when the drive is plugged back in."
