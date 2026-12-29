@@ -1,0 +1,4 @@
+# The drive's name under /mnt/media_rw (ls /mnt/media_rw).
+DRIVE=0000-0000
+# How long without use before it stops: 1 to 20.
+MINUTES=20
